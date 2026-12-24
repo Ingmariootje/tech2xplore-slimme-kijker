@@ -10,10 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet" />
 
-  <!-- TensorFlow.js + MobileNet + KNN Classifier (100% lokaal in browser, geen uploads) -->
+  <!-- TensorFlow.js + MobileNet (100% lokaal in browser, geen uploads) -->
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/knn-classifier@1.2.4/dist/knn-classifier.min.js" defer></script>
 
   <style>
     :root {
@@ -571,6 +570,47 @@
       pointer-events: none;
     }
 
+    .tx-viewer-live-badge {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 92%;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(6, 95, 70, 0.92);
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 6px 16px rgba(9, 25, 41, 0.35);
+      pointer-events: none;
+    }
+    .tx-viewer-live-badge.doubt {
+      background: rgba(180, 83, 9, 0.94);
+    }
+    .tx-viewer-live-badge.scanning {
+      background: rgba(9, 45, 80, 0.86);
+    }
+
+    .tx-live-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #10b981;
+      margin-right: 6px;
+      animation: txPulseDot 1.1s ease-in-out infinite;
+      vertical-align: middle;
+    }
+    @keyframes txPulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
     .tx-flash {
       position: absolute;
       inset: 0;
@@ -1072,51 +1112,24 @@
     </div>
 
     <!-- ============================================================
-         STAP 1: OPDRACHT KIEZEN & PRIVACY-AFSPRAAK
+         STAP 1: COMPACTE OPDRACHTKEUZE
          ============================================================ -->
-    <section id="view-step-1" class="tx-card">
-      <p class="tx-eyebrow">Stap 1 · Vechtdal AI-onderzoek</p>
-      <h1 class="tx-hero-title">Hoe leert een slimme camera kijken?</h1>
-      <p class="tx-hero-lead">
-        Train in 3 minuten je eigen mini-AI met spullen uit de klas of het Vechtdal. Test daarna wanneer hij het goed doet — en wanneer hij verrassend domme fouten maakt!
+    <section id="view-step-1" class="tx-card" style="max-width:860px;margin:0 auto;">
+      <h1 class="tx-hero-title" style="font-size:clamp(1.5rem,3vw,2.1rem);margin-bottom:4px;">Kies een Vechtdal-opdracht</h1>
+      <div id="scenario-grid" class="tx-scenario-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:16px 0 20px;"></div>
+
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+        <button class="tx-btn-primary" style="flex:1;min-width:220px;" onclick="startWithMode('camera')">
+          📷 Start met camera →
+        </button>
+        <button class="tx-btn-secondary" style="min-height:50px;" onclick="startWithMode('demo')">
+          🖥️ Oefen zonder camera (digibord)
+        </button>
+      </div>
+
+      <p style="margin:14px 0 0;font-size:0.8rem;color:#065f46;font-weight:600;text-align:center;">
+        🔒 Alleen spullen voor de camera, geen gezichten. Foto’s blijven op dit apparaat.
       </p>
-
-      <h2 style="font-size:1.02rem;margin:22px 0 4px;">Kies een opdracht uit het Vechtdal</h2>
-      <div id="scenario-grid" class="tx-scenario-grid"></div>
-
-      <h2 style="font-size:1.02rem;margin:8px 0 4px;">Hoe wil je testen?</h2>
-      <div class="tx-mode-grid">
-        <button id="mode-camera-btn" class="tx-mode-btn selected" onclick="selectInputMode('camera')">
-          <span class="tx-mode-emoji">📷</span>
-          <div>
-            <div class="tx-mode-label">Eigen camera (tafelproef)</div>
-            <div class="tx-mode-sub">Voor tweetallen met echte spullen op tafel.</div>
-          </div>
-        </button>
-        <button id="mode-demo-btn" class="tx-mode-btn" onclick="selectInputMode('demo')">
-          <span class="tx-mode-emoji">🖥️</span>
-          <div>
-            <div class="tx-mode-label">Zonder camera (digibord / demo)</div>
-            <div class="tx-mode-sub">Oefen direct met getekende Vechtdal-voorbeeldkaartjes.</div>
-          </div>
-        </button>
-      </div>
-
-      <div class="tx-banner tx-banner-emerald">
-        <span style="font-size:1.2rem;">🛡️</span>
-        <div>
-          <strong>Privacy-afspraak voor in de klas:</strong> houd alleen <strong>spullen op tafel</strong> voor de camera, geen gezichten of namen. Er is geen account nodig en geen enkele foto verlaat dit apparaat. Sluit je dit tabblad, dan is alles direct gewist.
-        </div>
-      </div>
-
-      <div class="tx-footer-nav">
-        <span style="font-size:0.84rem;color:var(--muted);">
-          💡 Tip: op een iPad of Chromebook kun je straks zelf wisselen tussen voor- en achtercamera.
-        </span>
-        <button class="tx-btn-primary" onclick="startWorkspace()">
-          Start met trainen →
-        </button>
-      </div>
     </section>
 
     <!-- ============================================================
@@ -1140,6 +1153,7 @@
               <video id="webcam" autoplay playsinline muted></video>
               <canvas id="demo-canvas" width="320" height="320" class="hidden"></canvas>
               <div class="tx-viewfinder"></div>
+              <div id="viewer-live-badge" class="tx-viewer-live-badge scanning hidden">Live kijken…</div>
               <div id="viewer-hint" class="tx-viewer-hint">Houd het voorwerp in het vak</div>
               <div id="capture-flash" class="tx-flash"></div>
               <div id="cam-error-overlay" class="tx-cam-error hidden">
@@ -1320,9 +1334,9 @@
         id: 'wiedrobot',
         icon: '🚜',
         sector: 'Landbouw · Vechtdal',
-        title: 'Wiedrobot op het land',
-        desc: 'Op akkers rond Dalfsen, Ommen en Hardenberg onderscheidt een slimme camera gewas en onkruid.',
-        tableTip: 'Tafel-tip: gebruik twee verschillende voorwerpen (bijv. groene kaartjes vs. gekreukt papier of twee kleuren blokjes).',
+        title: 'Wiedrobot',
+        shortDesc: 'Gewas en onkruid herkennen op het land.',
+        tableTip: 'Tafel-tip: gebruik twee verschillende voorwerpen (bijv. groene kaartjes vs. gekreukt papier).',
         bins: [
           { name: 'Gewas', emoji: '🌱' },
           { name: 'Onkruid', emoji: '🌿' }
@@ -1335,8 +1349,8 @@
         icon: '🏕️',
         sector: 'Recreatie · Vechtdal',
         title: 'Slimme afvalbak',
-        desc: 'Op vakantieparken langs de Vecht helpt een slimme camera gasten om plastic en papier goed te scheiden.',
-        tableTip: 'Tafel-tip: gebruik bijvoorbeeld een plastic dop/flesje en een stukje papier of karton.',
+        shortDesc: 'Plastic en papier scheiden op het park.',
+        tableTip: 'Tafel-tip: gebruik een plastic dop/flesje en een stukje papier of karton.',
         bins: [
           { name: 'Plastic / PMD', emoji: '🧴' },
           { name: 'Papier / karton', emoji: '📄' }
@@ -1348,9 +1362,9 @@
         id: 'band',
         icon: '🏭',
         sector: 'Maakindustrie · Vechtdal',
-        title: 'Controle aan de band',
-        desc: 'In een maakbedrijf in het Vechtdal kijkt een camera of een onderdeel netjes is of afgekeurd moet worden.',
-        tableTip: 'Tafel-tip: gebruik een recht/heel voorwerp voor Goedgekeurd en een gekreukt of scheef voorwerp voor Afgekeurd.',
+        title: 'Controle op de band',
+        shortDesc: 'Goede en afgekeurde onderdelen herkennen.',
+        tableTip: 'Tafel-tip: gebruik een heel voorwerp en een gekreukt of scheef voorwerp.',
         bins: [
           { name: 'Goedgekeurd', emoji: '✅' },
           { name: 'Afgekeurd', emoji: '⚠️' }
@@ -1361,10 +1375,10 @@
       {
         id: 'eigen',
         icon: '🧪',
-        sector: 'Vrij kiezen · Zorg of klas',
-        title: 'Eigen Vechtdal-proef',
-        desc: 'Bedenk zelf een slimme camera voor een gebruiker in het Vechtdal en geef de bakken een eigen naam.',
-        tableTip: 'Tafel-tip: kies twee duidelijke voorwerpen uit je tas of klas en geef beide bakken een herkenbare naam.',
+        sector: 'Vrij kiezen · Vechtdal',
+        title: 'Eigen proef',
+        shortDesc: 'Zelf twee groepen kiezen op tafel.',
+        tableTip: 'Tafel-tip: kies twee duidelijke voorwerpen uit je tas en geef beide bakken een naam.',
         bins: [
           { name: 'Groep A', emoji: '🔵' },
           { name: 'Groep B', emoji: '🟠' }
@@ -1415,7 +1429,7 @@
     let net = null;
     let netLoading = false;
     let netError = null;
-    let classifier = null;
+    let predictError = null;
 
     let stream = null;
     let currentFacingMode = 'environment';
@@ -1494,35 +1508,101 @@
     });
 
     /* ============================================================
-       4. TENSORFLOW.JS · MOBILENET + KNN (100% LOKAAL)
+       4. TENSORFLOW.JS · MOBILENET + PUUR-JS COSINE KNN (100% LOKAAL)
        ============================================================ */
+    function normalizeL2(vec) {
+      let sum = 0;
+      for (let i = 0; i < vec.length; i++) sum += vec[i] * vec[i];
+      const norm = Math.sqrt(sum) || 1;
+      const out = new Float32Array(vec.length);
+      for (let i = 0; i < vec.length; i++) out[i] = vec[i] / norm;
+      return out;
+    }
+
+    function dotProduct(a, b) {
+      let s = 0;
+      for (let i = 0; i < a.length; i++) s += a[i] * b[i];
+      return s;
+    }
+
+    function extractEmbedding(canvas) {
+      const activation = net.infer(canvas, true);
+      const raw = activation.dataSync();
+      activation.dispose();
+      return normalizeL2(raw);
+    }
+
+    function predictFromEmbedding(queryEmb, bins) {
+      const all = [];
+      for (const b of bins) {
+        for (const s of b.samples) {
+          all.push({ binId: b.id, sim: dotProduct(queryEmb, s.embedding) });
+        }
+      }
+      if (all.length === 0) return null;
+
+      all.sort((a, b) => b.sim - a.sim);
+      const k = Math.min(7, all.length);
+      const topK = all.slice(0, k);
+      const maxSim = topK[0].sim;
+
+      const weights = {};
+      for (const b of bins) weights[b.id] = 0;
+      let totalW = 0;
+      for (const item of topK) {
+        const w = Math.exp((item.sim - maxSim) * 12);
+        weights[item.binId] = (weights[item.binId] || 0) + w;
+        totalW += w;
+      }
+
+      const scores = bins.map(b => {
+        const raw = totalW > 0 ? weights[b.id] / totalW : 0;
+        return {
+          id: b.id,
+          name: b.name,
+          emoji: b.emoji,
+          color: b.color,
+          raw,
+          pct: Math.round(raw * 100)
+        };
+      }).sort((a, b) => b.raw - a.raw);
+
+      const top = scores[0];
+      return {
+        winnerId: top.id,
+        winnerName: top.name,
+        winnerEmoji: top.emoji,
+        confidence: top.raw,
+        pct: top.pct,
+        scores
+      };
+    }
+
     async function ensureModelLoaded() {
-      if (net && classifier) return true;
+      if (net) return true;
       if (netLoading) return false;
       netLoading = true;
       netError = null;
       updateModelBar('loading', 'Slimme hersenen laden… (1×, blijft lokaal op dit apparaat)');
 
       try {
-        // Wacht kort als deferred scripts nog bezig zijn
         let tries = 0;
-        while ((!window.tf || !window.mobilenet || !window.knnClassifier) && tries < 60) {
+        while ((!window.tf || !window.mobilenet) && tries < 60) {
           await new Promise(r => setTimeout(r, 150));
           tries++;
         }
-        if (!window.tf || !window.mobilenet || !window.knnClassifier) {
+        if (!window.tf || !window.mobilenet) {
           throw new Error('AI-bibliotheken konden niet worden geladen. Controleer je internetverbinding voor het 1e keer laden.');
         }
 
         await tf.ready();
         net = await mobilenet.load({ version: 2, alpha: 0.50 });
-        classifier = knnClassifier.create();
         updateModelBar('ready', '✅ Slimme hersenen staan klaar — 100% lokaal op dit apparaat.');
         setTimeout(() => {
           if (net && !netError) {
             document.getElementById('model-status-bar').classList.add('hidden');
           }
-        }, 2200);
+        }, 2000);
         netLoading = false;
         renderBinsUI();
         return true;
@@ -1575,7 +1655,7 @@
     }
 
     function captureSampleToBin(binId) {
-      if (!net || !classifier) {
+      if (!net) {
         showToast('Even wachten tot de slimme hersenen geladen zijn…', 'warning');
         return;
       }
@@ -1590,12 +1670,7 @@
       drawCenterCropTo(cropCtx, CAPTURE_SIZE, src);
       drawCenterCropTo(thumbCtx, THUMB_SIZE, src);
       const thumb = thumbCanvas.toDataURL('image/jpeg', 0.72);
-
-      // Extraheer embedding lokaal en dispose de tensor direct
-      const activation = net.infer(cropCanvas, true);
-      const embedding = new Float32Array(activation.dataSync());
-      classifier.addExample(activation, binId);
-      activation.dispose();
+      const embedding = extractEmbedding(cropCanvas);
 
       bin.samples.push({ id: `s-${sampleCounter++}`, thumb, embedding });
       triggerCaptureFlash();
@@ -1603,21 +1678,10 @@
       updateStepGates();
     }
 
-    function rebuildClassInClassifier(bin) {
-      if (!classifier) return;
-      try { classifier.clearClass(bin.id); } catch (e) {}
-      for (const s of bin.samples) {
-        const t = tf.tensor(s.embedding, [1, s.embedding.length]);
-        classifier.addExample(t, bin.id);
-        t.dispose();
-      }
-    }
-
     function removeSample(binId, sampleId) {
       const bin = app.bins.find(b => b.id === binId);
       if (!bin) return;
       bin.samples = bin.samples.filter(s => s.id !== sampleId);
-      rebuildClassInClassifier(bin);
       renderBinsUI();
       updateStepGates();
     }
@@ -1626,7 +1690,6 @@
       const bin = app.bins.find(b => b.id === binId);
       if (!bin || bin.samples.length === 0) return;
       bin.samples = [];
-      try { classifier.clearClass(binId); } catch (e) {}
       renderBinsUI();
       updateStepGates();
       showToast(`Bak “${bin.name}” leeggemaakt`, 'info');
@@ -1652,54 +1715,44 @@
       return app.step === 3 || (app.step === 4 && app.step4Subtab === 'test');
     }
 
+    async function runSinglePrediction() {
+      if (!isTestingActive() || predictBusy || !net) return;
+      const trainedBins = app.bins.filter(b => b.samples.length > 0);
+      if (trainedBins.length < 2) {
+        app.lastPred = null;
+        predictError = null;
+        renderPredictionBoxes();
+        return;
+      }
+      const src = getSourceElement();
+      if (!src) {
+        app.lastPred = null;
+        predictError = null;
+        renderPredictionBoxes();
+        return;
+      }
+
+      predictBusy = true;
+      try {
+        drawCenterCropTo(cropCtx, CAPTURE_SIZE, src);
+        const queryEmb = extractEmbedding(cropCanvas);
+        const pred = predictFromEmbedding(queryEmb, app.bins);
+        app.lastPred = pred;
+        predictError = null;
+        renderPredictionBoxes();
+      } catch (e) {
+        console.error('Voorspellingsfout:', e);
+        predictError = e && e.message ? e.message : 'Onbekende fout';
+        renderPredictionBoxes();
+      } finally {
+        predictBusy = false;
+      }
+    }
+
     function startPredictLoop() {
       stopPredictLoop();
-      predictTimer = setInterval(async () => {
-        if (!isTestingActive() || predictBusy || !net || !classifier) return;
-        const trainedBins = app.bins.filter(b => b.samples.length > 0);
-        if (trainedBins.length < 2) {
-          app.lastPred = null;
-          renderPredictionBoxes();
-          return;
-        }
-        const src = getSourceElement();
-        if (!src) return;
-
-        predictBusy = true;
-        let activation = null;
-        try {
-          drawCenterCropTo(cropCtx, CAPTURE_SIZE, src);
-          activation = net.infer(cropCanvas, true);
-          const total = trainedBins.reduce((sum, b) => sum + b.samples.length, 0);
-          const k = Math.max(1, Math.min(5, total));
-          const res = await classifier.predictClass(activation, k);
-
-          const scores = app.bins.map(b => ({
-            id: b.id,
-            name: b.name,
-            emoji: b.emoji,
-            color: b.color,
-            pct: Math.round(((res.confidences && res.confidences[b.id]) || 0) * 100),
-            raw: (res.confidences && res.confidences[b.id]) || 0
-          })).sort((a, b) => b.raw - a.raw);
-
-          const top = scores[0];
-          app.lastPred = {
-            winnerId: top.id,
-            winnerName: top.name,
-            winnerEmoji: top.emoji,
-            confidence: top.raw,
-            pct: top.pct,
-            scores
-          };
-          renderPredictionBoxes();
-        } catch (e) {
-          // Negeer incidentele frame-fouten bij wisselen camera
-        } finally {
-          if (activation) activation.dispose();
-          predictBusy = false;
-        }
-      }, 190);
+      runSinglePrediction();
+      predictTimer = setInterval(runSinglePrediction, 180);
     }
 
     function stopPredictLoop() {
@@ -1708,6 +1761,8 @@
         predictTimer = null;
       }
       predictBusy = false;
+      const liveBadge = document.getElementById('viewer-live-badge');
+      if (liveBadge) liveBadge.classList.add('hidden');
     }
 
     /* ============================================================
@@ -2010,19 +2065,16 @@
         card.onclick = () => { app.scenarioId = sc.id; renderScenarioGrid(); };
         card.innerHTML = `
           <div class="tx-scenario-icon">${sc.icon}</div>
-          <div class="tx-scenario-tag">${escapeHtml(sc.sector)}</div>
           <h3 class="tx-scenario-title">${escapeHtml(sc.title)}</h3>
-          <p class="tx-scenario-desc">${escapeHtml(sc.desc)}</p>
-          <div class="tx-scenario-tip">${escapeHtml(sc.tableTip)}</div>
+          <p class="tx-scenario-desc">${escapeHtml(sc.shortDesc)}</p>
         `;
         grid.appendChild(card);
       });
     }
 
-    function selectInputMode(mode) {
+    function startWithMode(mode) {
       app.inputMode = mode;
-      document.getElementById('mode-camera-btn').classList.toggle('selected', mode === 'camera');
-      document.getElementById('mode-demo-btn').classList.toggle('selected', mode === 'demo');
+      startWorkspace();
     }
 
     function initBinsFromScenario() {
@@ -2043,9 +2095,7 @@
       app.chosenImprovement = null;
       app.step4Subtab = 'train';
       app.lastPred = null;
-      if (classifier) {
-        try { classifier.clearAllClasses(); } catch (e) {}
-      }
+      predictError = null;
     }
 
     function addThirdBin() {
@@ -2067,10 +2117,7 @@
 
     function removeThirdBin() {
       if (app.bins.length < 3) return;
-      const bin = app.bins.pop();
-      if (classifier) {
-        try { classifier.clearClass(bin.id); } catch (e) {}
-      }
+      app.bins.pop();
       if (app.demoCard === 'bin2') app.demoCard = 'bin0';
       renderBinsUI();
       if (app.inputMode === 'demo') renderDemoButtons();
@@ -2176,12 +2223,35 @@
     }
 
     function renderPredictionBoxes() {
+      const liveBadge = document.getElementById('viewer-live-badge');
+      if (liveBadge && isTestingActive()) {
+        liveBadge.classList.remove('hidden');
+        if (predictError) {
+          liveBadge.className = 'tx-viewer-live-badge doubt';
+          liveBadge.textContent = '⚠️ Fout bij analyseren';
+        } else if (!app.lastPred) {
+          liveBadge.className = 'tx-viewer-live-badge scanning';
+          liveBadge.textContent = 'Live kijken…';
+        } else if (app.lastPred.confidence < DOUBT_THRESHOLD) {
+          liveBadge.className = 'tx-viewer-live-badge doubt';
+          liveBadge.textContent = `🤔 Twijfel (${app.lastPred.pct}%)`;
+        } else {
+          liveBadge.className = 'tx-viewer-live-badge';
+          liveBadge.textContent = `${app.lastPred.winnerEmoji} ${app.lastPred.winnerName} · ${app.lastPred.pct}%`;
+        }
+      }
+
       ['pred-box-r1', 'pred-box-r2'].forEach(id => {
         const box = document.getElementById(id);
         if (!box) return;
+        if (predictError) {
+          box.className = 'tx-pred-hero doubt';
+          box.innerHTML = `<div class="tx-pred-label">Fout</div><div class="tx-pred-winner" style="font-size:1rem;">⚠️ Kon dit beeld niet analyseren: ${escapeHtml(predictError)}</div>`;
+          return;
+        }
         if (!app.lastPred) {
           box.className = 'tx-pred-hero';
-          box.innerHTML = '<div class="tx-pred-label">Live uitkomst</div><div class="tx-pred-winner">Wachten op camerabeeld…</div>';
+          box.innerHTML = '<div class="tx-pred-label"><span class="tx-live-dot"></span>Live uitkomst</div><div class="tx-pred-winner">Wachten op camerabeeld…</div>';
           return;
         }
         const p = app.lastPred;
@@ -2197,7 +2267,7 @@
         box.innerHTML = `
           <div class="tx-pred-top">
             <div>
-              <div class="tx-pred-label">De AI kiest nu</div>
+              <div class="tx-pred-label"><span class="tx-live-dot"></span>De AI kiest nu</div>
               <div class="tx-pred-winner">${isDoubt ? '🤔 Twijfel…' : `${p.winnerEmoji} ${escapeHtml(p.winnerName)}`}</div>
             </div>
             <div class="tx-pred-badge">${isDoubt ? `Twijfel (${p.pct}% < 70%)` : `🎯 Zeker (${p.pct}%)`}</div>
@@ -2358,7 +2428,6 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       renderScenarioGrid();
-      selectInputMode('camera');
     });
   </script>
 </body>
