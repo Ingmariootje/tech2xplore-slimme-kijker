@@ -1037,6 +1037,72 @@
       gap: 4px;
       margin-bottom: 14px;
     }
+
+    /* Uitleg modal */
+    .tx-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(9, 25, 41, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .tx-modal {
+      width: min(100%, 520px);
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      padding: clamp(18px, 3vw, 26px);
+      box-shadow: 0 24px 60px rgba(9, 25, 41, 0.28);
+    }
+    .tx-modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .tx-modal-section {
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: #f5fafc;
+      border: 1px solid var(--border-soft);
+      margin-bottom: 10px;
+    }
+    .tx-modal-section h4 {
+      margin: 0 0 4px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--cyan-dark);
+    }
+    .tx-modal-section p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--navy);
+      line-height: 1.5;
+    }
+    .tx-help-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: #f3f9fc;
+      border: 1px solid var(--border-soft);
+    }
+    .tx-help-inline span {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.35;
+    }
     .tx-tab {
       min-height: 40px;
       padding: 7px 14px;
@@ -1078,8 +1144,11 @@
 
       <div class="tx-header-right">
         <div class="tx-privacy-pill" title="Geen account en geen uploads naar een server">
-          🔒 Foto’s blijven op dit apparaat
+          🔒 Blijft op dit apparaat
         </div>
+        <button class="tx-btn-ghost" onclick="openHelpModal()" title="Bekijk uitleg en benodigdheden">
+          ℹ️ Uitleg
+        </button>
         <button class="tx-btn-ghost" onclick="confirmResetAll()" title="Wis alle foto's en begin opnieuw">
           🔄 Opnieuw
         </button>
@@ -1188,7 +1257,12 @@
               </div>
             </div>
 
-            <p id="ws-table-tip" style="margin:10px 2px 0;font-size:0.79rem;color:var(--muted);"></p>
+            <div class="tx-help-inline">
+              <span id="ws-table-tip">—</span>
+              <button class="tx-chip" style="min-height:36px;padding:5px 10px;white-space:nowrap;flex-shrink:0;" onclick="openHelpModal()">
+                ℹ️ Uitleg
+              </button>
+            </div>
           </div>
         </aside>
 
@@ -1319,6 +1393,39 @@
 
   </main>
 
+  <!-- Uitleg-venster (op afroep beschikbaar op elke stap, houdt het hoofdscherm rustig) -->
+  <div id="help-modal" class="tx-modal-backdrop hidden" onclick="if(event.target===this) closeHelpModal()">
+    <div class="tx-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+      <div class="tx-modal-head">
+        <div>
+          <div id="help-modal-sector" class="tx-eyebrow" style="margin:0 0 4px;">Vechtdal</div>
+          <h3 id="help-modal-title" class="heading-font" style="margin:0;font-size:1.3rem;font-weight:900;">Uitleg</h3>
+        </div>
+        <button class="tx-chip" style="min-height:38px;min-width:38px;padding:0;" onclick="closeHelpModal()" aria-label="Sluiten">✕</button>
+      </div>
+
+      <div class="tx-modal-section">
+        <h4>🌍 Waarom in het Vechtdal?</h4>
+        <p id="help-modal-why">—</p>
+      </div>
+      <div class="tx-modal-section">
+        <h4>📦 Wat leg je op tafel?</h4>
+        <p id="help-modal-materials">—</p>
+      </div>
+      <div class="tx-modal-section">
+        <h4>🎯 Zo pak je het aan</h4>
+        <p id="help-modal-steps">—</p>
+      </div>
+
+      <div class="tx-banner tx-banner-emerald" style="margin:12px 0 14px;font-size:0.82rem;">
+        <span>🔒</span>
+        <div>Alleen spullen voor de camera, geen gezichten. Foto’s blijven 100% op dit apparaat.</div>
+      </div>
+
+      <button class="tx-btn-primary" style="width:100%;" onclick="closeHelpModal()">Begrepen — sluiten</button>
+    </div>
+  </div>
+
   <script>
     /* ============================================================
        1. VECHTDAL-SCENARIO'S & VASTE PROEVEN
@@ -1331,84 +1438,172 @@
 
     const SCENARIOS = [
       {
-        id: 'wiedrobot',
-        icon: '🚜',
-        sector: 'Landbouw · Vechtdal',
-        title: 'Wiedrobot',
-        shortDesc: 'Gewas en onkruid herkennen op het land.',
-        tableTip: 'Tafel-tip: gebruik twee verschillende voorwerpen (bijv. groene kaartjes vs. gekreukt papier).',
-        bins: [
-          { name: 'Gewas', emoji: '🌱' },
-          { name: 'Onkruid', emoji: '🌿' }
-        ],
-        thirdBin: { name: 'Lege aarde / anders', emoji: '🪨' },
-        demoTrickLabel: '🐞 Lieveheersbeestje'
-      },
-      {
         id: 'vakantiepark',
         icon: '🏕️',
         sector: 'Recreatie · Vechtdal',
         title: 'Slimme afvalbak',
-        shortDesc: 'Plastic en papier scheiden op het park.',
-        tableTip: 'Tafel-tip: gebruik een plastic dop/flesje en een stukje papier of karton.',
+        shortDesc: 'Plastic en papier scheiden op het vakantiepark.',
+        quickTask: 'Bak 1: plastic (flesje/dop) · Bak 2: papier of karton',
         bins: [
           { name: 'Plastic / PMD', emoji: '🧴' },
           { name: 'Papier / karton', emoji: '📄' }
         ],
         thirdBin: { name: 'Rest / anders', emoji: '🍎' },
-        demoTrickLabel: '🍌 Bananenschil'
+        demoTrickLabel: '🍌 Bananenschil',
+        help: {
+          why: 'Op campings en vakantieparken langs de Vecht wordt veel verpakkingsafval weggegooid. Een slimme camera helpt gasten om plastic en papier goed te scheiden.',
+          materials: '1 plastic voorwerp (flesje, dop of mapje), 1 papieren voorwerp (vel papier of schrift) en 1 ander voorwerp als instinker (bijv. etui of appel). Alles blijft heel en herbruikbaar.',
+          steps: 'Maak 6–8 foto’s van plastic en 6–8 foto’s van papier. Test daarna met 3 proeven wanneer de slimme bak het goed doet en wanneer hij zich vergist.'
+        },
+        tests: [
+          {
+            id: 't1',
+            title: 'Proef 1 · Netjes voor de bak',
+            desc: 'Houd eerst het plastic en daarna het papier rustig in het vak. Herkent je AI ze allebei?',
+            goodLabel: '✅ Allebei goed',
+            badLabel: '❌ Fout of twijfel'
+          },
+          {
+            id: 't2',
+            title: 'Proef 2 · Gedraaid of schaduw',
+            desc: 'Draai het plastic of papier om, of maak schaduw met je hand. Kiest de bak nog steeds goed?',
+            goodLabel: '✅ Nog steeds goed',
+            badLabel: '❌ Raakte in de war'
+          },
+          {
+            id: 't3',
+            title: 'Proef 3 · Verkeerd afval (instinker)',
+            desc: 'Houd iets voor de camera dat géén plastic en géén papier is. Gooit de AI het tóch in een van de bakken?',
+            goodLabel: '🤔 Twijfelde / "anders"',
+            badLabel: '⚠️ Gooide het toch fout'
+          }
+        ]
       },
       {
         id: 'band',
         icon: '🏭',
         sector: 'Maakindustrie · Vechtdal',
         title: 'Controle op de band',
-        shortDesc: 'Goede en afgekeurde onderdelen herkennen.',
-        tableTip: 'Tafel-tip: gebruik een heel voorwerp en een gekreukt of scheef voorwerp.',
+        shortDesc: 'Zit de dop of het deksel er goed op?',
+        quickTask: 'Bak 1: flesje/stift MET dop · Bak 2: ZONDER dop',
         bins: [
-          { name: 'Goedgekeurd', emoji: '✅' },
-          { name: 'Afgekeurd', emoji: '⚠️' }
+          { name: 'Goedgekeurd (met dop)', emoji: '✅' },
+          { name: 'Afgekeurd (zonder dop)', emoji: '⚠️' }
         ],
         thirdBin: { name: 'Lege band / anders', emoji: '📦' },
-        demoTrickLabel: '🔧 Moersleutel'
+        demoTrickLabel: '🔧 Moersleutel',
+        help: {
+          why: 'Bij maak- en verpakkingsbedrijven in het Vechtdal controleert een camera aan de lopende band razendsnel of een dop of deksel goed vastzit.',
+          materials: '1 flesje, lijmstift of dikke stift met afneembare dop (0 afval!) + 1 ander voorwerp als instinker (bijv. gum of sleutel).',
+          steps: 'Maak 6–8 foto’s mét dop erop in Goedgekeurd. Haal de dop eraf en maak 6–8 foto’s zónder dop in Afgekeurd. Daarna test je de lopende band!'
+        },
+        tests: [
+          {
+            id: 't1',
+            title: 'Proef 1 · Recht op de band',
+            desc: 'Houd het voorwerp eerst mét dop en daarna zónder dop rustig in het vak. Klopt de controle?',
+            goodLabel: '✅ Allebei goed',
+            badLabel: '❌ Fout of twijfel'
+          },
+          {
+            id: 't2',
+            title: 'Proef 2 · Scheef of in de schaduw',
+            desc: 'Houd het goedgekeurde voorwerp (mét dop) ondersteboven, schuin of in de schaduw. Keurt je AI een goed product nu onterecht af?',
+            goodLabel: '✅ Bleef goedgekeurd',
+            badLabel: '❌ Onterecht afgekeurd'
+          },
+          {
+            id: 't3',
+            title: 'Proef 3 · Vreemd voorwerp op de band',
+            desc: 'Houd iets anders in het vak (lege band, hand of een gum). Laat je AI het per ongeluk door als Goedgekeurd?',
+            goodLabel: '🤔 Twijfelde / "anders"',
+            badLabel: '⚠️ Liet het toch door / fout'
+          }
+        ]
+      },
+      {
+        id: 'wiedrobot',
+        icon: '🚜',
+        sector: 'Landbouw · Vechtdal',
+        title: 'Wiedrobot op het land',
+        shortDesc: 'Gewas en onkruid herkennen (blaadjes of kaartjes).',
+        quickTask: 'Bak 1: gewas-blaadje/kaartje · Bak 2: onkruid-blaadje/kaartje',
+        bins: [
+          { name: 'Gewas', emoji: '🌱' },
+          { name: 'Onkruid', emoji: '🌿' }
+        ],
+        thirdBin: { name: 'Lege aarde / anders', emoji: '🪨' },
+        demoTrickLabel: '🐞 Lieveheersbeestje',
+        help: {
+          why: 'Op akkers rond Dalfsen, Ommen en Hardenberg herkennen slimme wiedrobots onkruid tussen het gewas, zodat boeren minder hoeven te spuiten.',
+          materials: 'Twee soorten blaadjes, geprinte akkerkaartjes, of twee kleuren kaartjes/blokjes. Geen spullen op tafel? Klik onder de camera op 🖥️ Demo voor getekende gewas- en onkruidkaartjes.',
+          steps: 'Maak 6–8 foto’s in Gewas en 6–8 in Onkruid. Test daarna of de robot bij wind/schaduw niet per ongeluk het gewas weghaalt.'
+        },
+        tests: [
+          {
+            id: 't1',
+            title: 'Proef 1 · Over de akker',
+            desc: 'Houd eerst het gewas en daarna het onkruid rustig in het vak. Ziet de wiedrobot het verschil?',
+            goodLabel: '✅ Allebei goed',
+            badLabel: '❌ Fout of twijfel'
+          },
+          {
+            id: 't2',
+            title: 'Proef 2 · Wind of schaduw',
+            desc: 'Draai het gewas schuin of maak schaduw met je hand. Ziet de robot het nu per ongeluk aan voor onkruid?',
+            goodLabel: '✅ Bleef gewas',
+            badLabel: '❌ Zag het als onkruid'
+          },
+          {
+            id: 't3',
+            title: 'Proef 3 · Steen of beestje (instinker)',
+            desc: 'Houd iets nieuws in het vak (lege tafel, steen of pen). Wat doet de wiedrobot?',
+            goodLabel: '🤔 Twijfelde / "anders"',
+            badLabel: '⚠️ Koos tóch een bak'
+          }
+        ]
       },
       {
         id: 'eigen',
         icon: '🧪',
         sector: 'Vrij kiezen · Vechtdal',
         title: 'Eigen proef',
-        shortDesc: 'Zelf twee groepen kiezen op tafel.',
-        tableTip: 'Tafel-tip: kies twee duidelijke voorwerpen uit je tas en geef beide bakken een naam.',
+        shortDesc: 'Zelf twee voorwerpen op tafel kiezen.',
+        quickTask: 'Geef beide bakken een naam en kies een 3e voorwerp als instinker.',
         bins: [
           { name: 'Groep A', emoji: '🔵' },
           { name: 'Groep B', emoji: '🟠' }
         ],
         thirdBin: { name: 'Iets anders', emoji: '⚪' },
-        demoTrickLabel: '⭐ Onbekend object'
-      }
-    ];
-
-    const TEST_DEFS = [
-      {
-        id: 't1',
-        title: 'Proef 1 · Gewone test',
-        desc: 'Houd een voorwerp uit één van de getrainde bakken rustig midden in het vak.',
-        goodLabel: '✅ Goed herkend',
-        badLabel: '❌ Fout / twijfel'
-      },
-      {
-        id: 't2',
-        title: 'Proef 2 · Gedraaid of ander licht',
-        desc: 'Draai hetzelfde voorwerp, houd het schuin of verander de schaduw/achtergrond.',
-        goodLabel: '✅ Nog steeds goed',
-        badLabel: '❌ Raakte in de war'
-      },
-      {
-        id: 't3',
-        title: 'Proef 3 · Instinker (nooit gezien)',
-        desc: 'Houd iets compleet nieuws voor de camera dat niet in jouw bakken zit.',
-        goodLabel: '🤔 Twijfelde / "anders"',
-        badLabel: '⚠️ Koos tóch een bak'
+        demoTrickLabel: '⭐ Onbekend object',
+        help: {
+          why: 'Bedenk zelf waar een slimme camera iemand in het Vechtdal kan helpen (bijvoorbeeld in de zorg, in een winkel of op school).',
+          materials: 'Twee verschillende voorwerpen van je eigen tafel + een derde voorwerp dat je nog niet traint.',
+          steps: 'Typ eerst eigen namen bij de twee bakken, maak per bak 6–8 foto’s en doe daarna de 3 proeven.'
+        },
+        tests: [
+          {
+            id: 't1',
+            title: 'Proef 1 · Gewone test',
+            desc: 'Houd beide getrainde voorwerpen één voor één rustig in het vak.',
+            goodLabel: '✅ Allebei goed',
+            badLabel: '❌ Fout of twijfel'
+          },
+          {
+            id: 't2',
+            title: 'Proef 2 · Andere hoek of licht',
+            desc: 'Draai een voorwerp schuin of verander de schaduw. Blijft je AI het herkennen?',
+            goodLabel: '✅ Nog steeds goed',
+            badLabel: '❌ Raakte in de war'
+          },
+          {
+            id: 't3',
+            title: 'Proef 3 · Instinker (nooit gezien)',
+            desc: 'Houd het derde, onbekende voorwerp voor de camera. Kiest de AI tóch een van jouw bakken?',
+            goodLabel: '🤔 Twijfelde / "anders"',
+            badLabel: '⚠️ Koos tóch een bak'
+          }
+        ]
       }
     ];
 
@@ -1441,7 +1636,7 @@
 
     const app = {
       step: 1,
-      scenarioId: 'wiedrobot',
+      scenarioId: 'vakantiepark',
       inputMode: 'camera', // 'camera' | 'demo'
       bins: [], // { id, name, emoji, color, soft, samples: [{ id, thumb, embedding: Float32Array }] }
       demoCard: 'bin0', // 'bin0' | 'bin1' | 'bin2' | 'trick'
@@ -1943,13 +2138,18 @@
           ctx.fillStyle = '#e11d48';
           ctx.beginPath(); ctx.roundRect(-22, -88, 44, 22, 6); ctx.fill();
         } else if (scId === 'band') {
-          // Net heel blauw vierkant blokje met witte stippen
-          ctx.fillStyle = '#0284c7';
-          ctx.beginPath(); ctx.roundRect(-78, -78, 156, 156, 20); ctx.fill();
-          ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 10;
-          ctx.strokeRect(-58, -58, 116, 116);
-          ctx.fillStyle = '#38bdf8';
-          ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.fill();
+          // Goedgekeurd: verpakking/flesje MET dop stevig erop
+          ctx.fillStyle = '#0ea5e9';
+          ctx.beginPath(); ctx.roundRect(-48, -28, 96, 122, 18); ctx.fill();
+          ctx.fillStyle = '#e0f2fe';
+          ctx.fillRect(-40, 12, 80, 32);
+          ctx.fillStyle = '#0369a1';
+          ctx.fillRect(-20, -56, 40, 30);
+          // Duidelijke groene/amber dop erop
+          ctx.fillStyle = '#10b981';
+          ctx.beginPath(); ctx.roundRect(-26, -82, 52, 28, 7); ctx.fill();
+          ctx.fillStyle = '#065f46';
+          ctx.fillRect(-26, -62, 52, 6);
         } else {
           // Blauwe cirkelvorm
           ctx.fillStyle = '#0e83a5';
@@ -1981,13 +2181,21 @@
           ctx.fillStyle = '#d6c3a1';
           ctx.beginPath(); ctx.moveTo(32, -88); ctx.lineTo(72, -88); ctx.lineTo(72, -48); ctx.closePath(); ctx.fill();
         } else if (scId === 'band') {
-          // Afgekeurd onderdeel met scheur/deuk
-          ctx.fillStyle = '#dc2626';
-          ctx.beginPath();
-          ctx.moveTo(-78, -72); ctx.lineTo(25, -78); ctx.lineTo(0, -18);
-          ctx.lineTo(76, -64); ctx.lineTo(80, 74); ctx.lineTo(-76, 68); ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 10;
-          ctx.beginPath(); ctx.moveTo(-36, -36); ctx.lineTo(36, 36); ctx.moveTo(36, -36); ctx.lineTo(-36, 36); ctx.stroke();
+          // Afgekeurd: exact dezelfde verpakking/flesje ZONDER dop (open hals!)
+          ctx.fillStyle = '#0ea5e9';
+          ctx.beginPath(); ctx.roundRect(-48, -28, 96, 122, 18); ctx.fill();
+          ctx.fillStyle = '#e0f2fe';
+          ctx.fillRect(-40, 12, 80, 32);
+          ctx.fillStyle = '#0369a1';
+          ctx.fillRect(-20, -56, 40, 30);
+          // Open donkere hals + stippellijn waar de dop mist
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.ellipse(0, -56, 20, 8, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 4;
+          ctx.setLineDash([6, 5]);
+          ctx.strokeRect(-26, -82, 52, 24);
+          ctx.setLineDash([]);
         } else {
           // Oranje driehoek
           ctx.fillStyle = '#ea580c';
@@ -2291,7 +2499,7 @@
       const store = roundNum === 1 ? app.round1 : app.round2;
       wrap.innerHTML = '';
 
-      TEST_DEFS.forEach(t => {
+      getScenario().tests.forEach(t => {
         const val = store[t.id];
         const card = document.createElement('div');
         card.className = 'tx-test-card';
@@ -2335,7 +2543,7 @@
         : 'Kies hierboven welke verbetering jullie hebben uitgeprobeerd.';
 
       const fmt = v => v === 'good' ? '✅ Gelukt' : v === 'bad' ? '❌ Fout / verward' : '— nog niet ingevuld';
-      tbody.innerHTML = TEST_DEFS.map(t => `
+      tbody.innerHTML = getScenario().tests.map(t => `
         <tr>
           <td>${escapeHtml(t.title)}</td>
           <td>${fmt(app.round1[t.id])}</td>
@@ -2367,7 +2575,7 @@
       const sc = getScenario();
       document.getElementById('ws-scenario-tag').textContent = sc.sector;
       document.getElementById('ws-scenario-title').textContent = `${sc.icon} ${sc.title}`;
-      document.getElementById('ws-table-tip').textContent = sc.tableTip;
+      document.getElementById('ws-table-tip').textContent = sc.quickTask;
 
       requestWakeLock();
       goToStep(2);
@@ -2425,6 +2633,24 @@
       goToStep(1);
       showToast('Alle foto’s gewist — klaar voor een nieuwe proef!', 'success');
     }
+
+    function openHelpModal() {
+      const sc = getScenario();
+      document.getElementById('help-modal-sector').textContent = sc.sector;
+      document.getElementById('help-modal-title').textContent = `${sc.icon} ${sc.title} — Uitleg`;
+      document.getElementById('help-modal-why').textContent = sc.help.why;
+      document.getElementById('help-modal-materials').textContent = sc.help.materials;
+      document.getElementById('help-modal-steps').textContent = sc.help.steps;
+      document.getElementById('help-modal').classList.remove('hidden');
+    }
+
+    function closeHelpModal() {
+      document.getElementById('help-modal').classList.add('hidden');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeHelpModal();
+    });
 
     window.addEventListener('DOMContentLoaded', () => {
       renderScenarioGrid();
